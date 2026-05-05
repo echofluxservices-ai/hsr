@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Star.cv | HSR Leaderboards</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f11;
+            --card-bg: #1c1c1e;
+            --pink: #ff85a2;
+            --pink-glow: rgba(255, 133, 162, 0.3);
+            --grey-text: #8e8e93;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top right, #1a1416, var(--bg));
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Nav Menu */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: rgba(15, 15, 17, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 800; letter-spacing: -1px; }
+        .logo span { color: var(--pink); }
+
+        .nav-links a {
+            color: var(--grey-text);
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--pink); }
+
+        /* Hero Section */
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1 { font-size: 4rem; margin-bottom: 10px; letter-spacing: -2px; }
+        .pink-text { color: var(--pink); text-shadow: 0 0 30px var(--pink-glow); }
+
+        .search-box {
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 20px;
+            display: flex;
+            width: 450px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin-top: 30px;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            flex: 1;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .btn-go {
+            background: var(--pink);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-go:hover { transform: scale(1.05); background: #ff5e84; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">STAR<span>.CV</span></div>
+        <div class="nav-links">
+            <a href="#">Leaderboards</a>
+            <a href="#">Showcase</a>
+            <a href="#">Guides</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Your <span class="pink-text">Stellar</span> Journey</h1>
+        <p style="color: var(--grey-text)">Enter UID to view character builds and ratings.</p>
+        
+        <div class="search-box">
+            <input type="text" id="uidInput" placeholder="Enter UID (e.g. 600123456)">
+            <button class="btn-go" onclick="search()">SEARCH</button>
+        </div>
+    </div>
+
+    <script>
+        function search() {
+            const uid = document.getElementById('uidInput').value;
+            if (uid.length >= 9) {
+                window.location.href = `show.html?uid=${uid}`;
+            } else {
+                alert("Please enter a valid 9-digit UID.");
+            }
+        }
+    </script>
+</body>
+</html>

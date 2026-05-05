@@ -1,0 +1,125 @@
+:root {
+    --pink: #ff85a2;
+    --dark-pink: #f06292;
+    --grey: #2c2c2e;
+    --light-grey: #e0e0e0;
+    --glass: rgba(255, 255, 255, 0.1);
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1a1a1c 0%, #2c2c2e 100%);
+    color: white;
+    min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.logo span { color: var(--pink); }
+
+.search-bar input {
+    padding: 10px 20px;
+    border-radius: 20px 0 0 20px;
+    border: none;
+    background: var(--light-grey);
+    outline: none;
+}
+
+.search-bar button {
+    padding: 10px 20px;
+    border-radius: 0 20px 20px 0;
+    border: none;
+    background: var(--pink);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.search-bar button:hover { background: var(--dark-pink); }
+
+/* Character Card */
+.container {
+    display: flex;
+    justify-content: center;
+    padding: 50px 20px;
+}
+
+.character-card {
+    display: flex;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 133, 162, 0.3);
+    border-radius: 30px;
+    overflow: hidden;
+    max-width: 900px;
+    width: 100%;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.char-art {
+    flex: 1;
+    background: linear-gradient(to bottom, var(--pink), transparent);
+    position: relative;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.main-img {
+    width: 100%;
+    filter: drop-shadow(0 0 20px rgba(0,0,0,0.5));
+}
+
+.char-info h1 { margin: 10px 0 0; font-size: 2.5rem; }
+.path-element { color: var(--light-grey); opacity: 0.8; }
+
+.char-details {
+    flex: 1.5;
+    padding: 40px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-item {
+    background: var(--glass);
+    padding: 15px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    border-left: 4px solid var(--pink);
+}
+
+.relics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.relic-slot {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px dashed var(--pink);
+    border-radius: 10px;
+}

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star.cv | Showcase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg: #0b0b0d; --card: #141417; --pink: #ff85a2; --grey: #8e8e93; --border: rgba(255, 255, 255, 0.08); }
+        body { margin: 0; background: var(--bg); color: white; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        
+        /* Banner Section */
+        .banner { background: linear-gradient(to right, rgba(0,0,0,0.9), rgba(255,133,162,0.1)), #1a1a20; padding: 60px 10%; border-bottom: 2px solid var(--pink); display: flex; justify-content: space-between; align-items: center; }
+        .user-info h1 { font-size: 3.5rem; margin: 0; letter-spacing: -2px; }
+        .stats-badge { background: rgba(255,255,255,0.05); padding: 15px 30px; border-radius: 15px; display: flex; gap: 30px; border: 1px solid var(--border); }
+        .stats-badge span { color: var(--pink); font-size: 0.7rem; text-transform: uppercase; font-weight: 800; display: block; }
+
+        /* Character List */
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .list-head { display: grid; grid-template-columns: 50px 2fr 80px 120px 1fr 1fr 1fr 1fr; padding: 10px 20px; color: var(--grey); font-weight: 800; font-size: 0.75rem; text-transform: uppercase; }
+        .char-row { display: grid; grid-template-columns: 50px 2fr 80px 120px 1fr 1fr 1fr 1fr; align-items: center; background: var(--card); padding: 15px 20px; border-radius: 12px; margin-bottom: 8px; transition: 0.3s; cursor: pointer; border: 1px solid transparent; }
+        .char-row:hover { transform: translateX(10px); border-color: var(--pink); background: #1c1c20; }
+        .avatar { width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--border); }
+        .cv-val { color: #d8b4fe; font-weight: 800; }
+        .eidolon { background: #333; padding: 2px 8px; border-radius: 5px; color: var(--pink); font-size: 0.8rem; }
+
+        /* Build Card Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
+        .build-card { background: #111115; width: 90%; max-width: 1000px; border-radius: 24px; display: grid; grid-template-columns: 350px 1fr 300px; border: 1px solid var(--border); overflow: hidden; position: relative; }
+        .close { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 1.5rem; opacity: 0.5; }
+        .card-p { padding: 30px; }
+        .radar-box { display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid var(--border); }
+        
+        #loading { text-align: center; padding: 150px; }
+        .error-btn { background: var(--pink); color: black; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 800; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="loading">
+        <h1 id="status-text">Bypassing Firewall...</h1>
+        <p id="sub-text">Connecting to Enka.Network via Proxy</p>
+    </div>
+
+    <div id="main-view" style="display:none">
+        <div class="banner">
+            <div class="user-info">
+                <h1 id="p-name">--</h1>
+                <div id="p-uid" style="color:var(--pink); font-weight:800; margin-top:5px;"></div>
+            </div>
+            <div class="stats-badge">
+                <div><span>Level</span><div id="p-lvl" style="font-size:1.5rem">--</div></div>
+                <div><span>Server</span><div id="p-server" style="font-size:1.5rem">Global</div></div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="list-head">
+                <span>#</span><span>Character</span><span>E</span><span>CV Score</span><span>ATK</span><span>SPD</span><span>CRIT R</span><span>CRIT D</span>
+            </div>
+            <div id="char-list"></div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal" onclick="closeModal()">
+        <div class="build-card" onclick="event.stopPropagation()">
+            <span class="close" onclick="closeModal()">✕</span>
+            <div class="card-p" style="background: linear-gradient(to bottom, #1a1a20, transparent);">
+                <img id="m-img" src="" style="width:100%; filter: drop-shadow(0 0 20px rgba(255,133,162,0.3));">
+                <h2 id="m-name" style="margin:15px 0 5px 0"></h2>
+                <div id="m-lvl" style="color:var(--grey)">Level 80</div>
+            </div>
+            <div class="card-p" id="m-relics" style="border-left: 1px solid var(--border);">
+                <h3 style="margin-top:0">Attributes</h3>
+                <div id="m-stats-list"></div>
+            </div>
+            <div class="card-p radar-box">
+                <canvas id="radarChart"></canvas>
+                <div style="margin-top:30px; text-align:center">
+                    <span style="color:var(--grey); font-size:0.8rem">BUILD SCORE</span>
+                    <div id="m-cv" style="font-size:2.5rem; font-weight:800; color:var(--pink)">0.0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uid = new URLSearchParams(window.location.search).get('uid') || '623875281';
+        let chartInstance = null;
+
+        async function init() {
+            try {
+                // This proxy is much more reliable for HSR data fetching on local machines
+                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://enka.network/api/hsr/uid/' + uid + '/')}`);
+                const wrapper = await res.json();
+                if (!wrapper.contents) throw new Error();
+                const data = JSON.parse(wrapper.contents);
+
+                if (!data.player) {
+                    document.getElementById('status-text').innerHTML = "Profile Private";
+                    document.getElementById('sub-text').innerHTML = "Enable 'Character Details' in HSR settings.";
+                    return;
+                }
+                render(data);
+            } catch (e) {
+                document.getElementById('status-text').innerHTML = "Connection Failed";
+                document.getElementById('sub-text').innerHTML = `<button class="error-btn" onclick="location.reload()">Try Again</button>`;
+            }
+        }
+
+        function render(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('main-view').style.display = 'block';
+            document.getElementById('p-name').innerText = data.player.nickname;
+            document.getElementById('p-uid').innerText = `UID ${data.player.uid}`;
+            document.getElementById('p-lvl').innerText = data.player.level;
+
+            const container = document.getElementById('char-list');
+            data.avatar_list.forEach((char, i) => {
+                const cr = (char.crit_rate || 0) * 100;
+                const cd = (char.crit_dmg || 0) * 100;
+                const cv = (cr * 2 + cd).toFixed(1);
+
+                const row = document.createElement('div');
+                row.className = 'char-row';
+                row.onclick = () => openModal(char, cv);
+                row.innerHTML = `
+                    <span style="color:var(--grey)">${i+1}</span>
+                    <div style="display:flex; align-items:center; gap:12px">
+                        <img src="https://enka.network/ui/hsr/${char.icon}" class="avatar">
+                        <b>${char.name}</b>
+                    </div>
+                    <span><span class="eidolon">E${char.rank || 0}</span></span>
+                    <span class="cv-val">${cv}</span>
+                    <span>${Math.floor(char.atk)}</span>
+                    <span>${Math.floor(char.spd)}</span>
+                    <span>${cr.toFixed(1)}%</span>
+                    <span>${cd.toFixed(1)}%</span>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function openModal(char, cv) {
+            document.getElementById('modal').style.display = 'flex';
+            document.getElementById('m-name').innerText = char.name;
+            document.getElementById('m-img').src = `https://enka.network/ui/hsr/${char.icon}`;
+            document.getElementById('m-cv').innerText = cv;
+            
+            const stats = [['HP', char.hp], ['ATK', char.atk], ['DEF', char.def], ['SPD', char.spd]];
+            document.getElementById('m-stats-list').innerHTML = stats.map(s => `
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border)">
+                    <span style="color:var(--grey)">${s[0]}</span><b>${Math.floor(s[1])}</b>
+                </div>
+            `).join('');
+
+            updateChart([char.hp/100, char.atk/50, char.def/30, char.spd, (char.crit_dmg||0)*100]);
+        }
+
+        function updateChart(vals) {
+            const ctx = document.getElementById('radarChart');
+            if(chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['HP', 'ATK', 'DEF', 'SPD', 'CD'],
+                    datasets: [{ data: vals, backgroundColor: 'rgba(255, 133, 162, 0.2)', borderColor: '#ff85a2', pointRadius: 0 }]
+                },
+                options: { scales: { r: { grid: { color: '#333' }, ticks: { display: false } } }, plugins: { legend: false } }
+            });
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+        init();
+    </script>
+</body>
+</html>
